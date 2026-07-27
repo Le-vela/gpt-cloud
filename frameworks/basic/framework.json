@@ -1,0 +1,29 @@
+{
+  "name": "basic",
+  "displayName": "gpt-cloud Basic Framework",
+  "version": "0.1.0",
+  "category": "core",
+  "description": "Shared Codex conventions and automation for software projects.",
+  "required": {
+    "files": [
+      "AGENTS.md",
+      ".codex/config.toml",
+      "scripts/setup.ps1",
+      "scripts/verify.ps1"
+    ]
+  },
+  "commands": {
+    "setup": "scripts/setup.ps1",
+    "verify": "scripts/verify.ps1",
+    "checkSecrets": "scripts/check-secrets.ps1"
+  },
+  "optional": {
+    "skills": [],
+    "mcp": [],
+    "plugins": [],
+    "hooks": [
+      "hooks/pre-commit.ps1",
+      "hooks/commit-message.ps1"
+    ]
+  }
+}

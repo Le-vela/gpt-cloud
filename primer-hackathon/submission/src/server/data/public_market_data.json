@@ -1,0 +1,26 @@
+{
+  "current": {
+    "snapshot_id": "market-20260710-1530",
+    "as_of": "2026-07-10T15:30:00+09:00",
+    "source": "hackathon-demo-market-feed",
+    "markets": {
+      "KOSPI": {
+        "index": 3186.42,
+        "change_percent": 0.84,
+        "advance_ratio": 0.64,
+        "volatility_percent": 1.12,
+        "turnover_surge_ratio": 1.28,
+        "news_heat": 62
+      },
+      "KOSDAQ": {
+        "index": 812.17,
+        "change_percent": -0.31,
+        "advance_ratio": 0.47,
+        "volatility_percent": 1.58,
+        "turnover_surge_ratio": 1.44,
+        "news_heat": 71
+      }
+    }
+  },
+  "history": []
+}

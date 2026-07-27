@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fomo-shield": {
+      "command": "python",
+      "args": ["./server/mcp_server.py"]
+    }
+  }
+}

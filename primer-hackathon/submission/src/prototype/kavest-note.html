@@ -1,0 +1,3286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f5f6" />
+  <title>FOMO Shield | 투자 기준을 지키는 증권</title>
+  <style>
+    :root {
+      --canvas: #f4f5f6;
+      --surface: #ffffff;
+      --surface-strong: #1d1f23;
+      --ink: #17191c;
+      --ink-soft: #4d535c;
+      --muted: #7b828c;
+      --line: #e5e7ea;
+      --line-strong: #d8dbe0;
+      --yellow: #ffd633;
+      --yellow-soft: #fff7ce;
+      --green: #00a86b;
+      --green-soft: #eaf8f2;
+      --red: #e95752;
+      --red-soft: #fff0ee;
+      --blue: #3e72df;
+      --blue-soft: #edf3ff;
+      --violet: #6f62d8;
+      --violet-soft: #f0efff;
+      --shadow-sm: 0 5px 16px rgba(20, 24, 31, 0.06);
+      --shadow-lg: 0 18px 50px rgba(20, 24, 31, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #dfe3e8;
+      color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, SUIT, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      border: 0;
+      font: inherit;
+      letter-spacing: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(62, 114, 223, 0.34);
+      outline-offset: 2px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    svg {
+      display: block;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .icon-sprite {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .icon {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .phone {
+      width: min(100vw, 390px);
+      height: 100svh;
+      min-height: 680px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--canvas);
+    }
+
+    .view {
+      display: none;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      background: var(--canvas);
+    }
+
+    .view::-webkit-scrollbar {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: view-in 180ms ease-out;
+    }
+
+    @keyframes view-in {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .app-header,
+    .section-header {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: max(10px, env(safe-area-inset-top)) 20px 8px;
+    }
+
+    .section-header {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      background: rgba(244, 245, 246, 0.94);
+      border-bottom: 1px solid rgba(229, 231, 234, 0.72);
+      backdrop-filter: blur(18px);
+    }
+
+    .wordmark,
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 950;
+      box-shadow: inset 0 -2px 0 rgba(23, 25, 28, 0.08);
+    }
+
+    .wordmark strong {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .wordmark small {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .live-badge {
+      min-height: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: var(--green-soft);
+      color: #087a50;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .live-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .icon-button,
+    .account-button {
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-button {
+      width: 38px;
+      border-radius: 13px;
+    }
+
+    .account-button {
+      gap: 6px;
+      padding: 0 12px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .account-button .icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .home-content,
+    .page-content {
+      padding: 12px 20px 112px;
+    }
+
+    .greeting {
+      margin: 7px 2px 16px;
+    }
+
+    .greeting small {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .greeting h1 {
+      font-size: 24px;
+      line-height: 1.32;
+      font-weight: 900;
+    }
+
+    .wallet-card {
+      min-height: 214px;
+      position: relative;
+      overflow: hidden;
+      padding: 22px;
+      border-radius: 20px;
+      background: var(--surface-strong);
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .wallet-card::after {
+      content: "";
+      position: absolute;
+      right: -42px;
+      top: -48px;
+      width: 148px;
+      height: 148px;
+      border: 30px solid rgba(255, 214, 51, 0.9);
+      border-radius: 50%;
+    }
+
+    .wallet-label {
+      position: relative;
+      z-index: 1;
+      color: #b9bec7;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .wallet-amount {
+      position: relative;
+      z-index: 1;
+      margin-top: 7px;
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .wallet-change {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      color: #71ddb2;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .wallet-chart {
+      width: 100%;
+      height: 64px;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+
+    .wallet-chart .grid-line {
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 1;
+    }
+
+    .wallet-chart .asset-line {
+      fill: none;
+      stroke: var(--yellow);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .home-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 24px 0 26px;
+    }
+
+    .home-action,
+    .quick-item {
+      min-width: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .home-action-icon,
+    .quick-icon {
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+      color: var(--ink-soft);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .home-action-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+    }
+
+    .home-action span {
+      display: block;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .block-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 2px 12px;
+    }
+
+    .block-title h2 {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .block-title span,
+    .block-title button {
+      padding: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .finance-list,
+    .watch-list,
+    .news-list {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--surface);
+    }
+
+    .finance-row,
+    .watch-row,
+    .news-row {
+      width: 100%;
+      display: grid;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 16px;
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .finance-row {
+      grid-template-columns: 42px 1fr 20px;
+    }
+
+    .finance-row + .finance-row,
+    .watch-row + .watch-row,
+    .news-row + .news-row {
+      border-top: 1px solid var(--line);
+    }
+
+    .row-icon,
+    .news-thumb {
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+    }
+
+    .row-icon {
+      width: 42px;
+      height: 42px;
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .row-icon.yellow {
+      color: #806400;
+      background: var(--yellow-soft);
+    }
+
+    .finance-row strong,
+    .news-row strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .finance-row small,
+    .news-row small {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .chevron {
+      width: 17px;
+      height: 17px;
+      color: #a1a7af;
+    }
+
+    .home-bottom-nav {
+      position: absolute;
+      z-index: 20;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      min-height: 78px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px);
+    }
+
+    .home-nav-item {
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 4px;
+      background: transparent;
+      color: #8a9099;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .home-nav-item .icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .home-nav-item.active {
+      color: var(--ink);
+    }
+
+    .home-nav-item.active .nav-icon-wrap {
+      background: var(--yellow);
+    }
+
+    .nav-icon-wrap {
+      width: 36px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+    }
+
+    .market-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 3px 2px 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .market-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #087a50;
+    }
+
+    .market-open::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(0, 168, 107, 0.12);
+    }
+
+    .signal-hero {
+      overflow: hidden;
+      border-radius: 20px;
+      background: var(--yellow);
+      border: 1px solid #edc319;
+    }
+
+    .signal-hero-copy {
+      position: relative;
+      min-height: 154px;
+      padding: 22px 20px 18px;
+    }
+
+    .signal-hero-copy::after {
+      content: "";
+      position: absolute;
+      right: 18px;
+      top: 23px;
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(23, 25, 28, 0.08);
+    }
+
+    .signal-hero-shield {
+      width: 30px;
+      height: 30px;
+      position: absolute;
+      z-index: 1;
+      right: 34px;
+      top: 39px;
+    }
+
+    .signal-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .signal-hero h1 {
+      max-width: 246px;
+      margin-top: 12px;
+      font-size: 24px;
+      line-height: 1.3;
+      font-weight: 950;
+    }
+
+    .signal-hero p {
+      max-width: 275px;
+      margin-top: 7px;
+      color: #554700;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .market-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid rgba(23, 25, 28, 0.15);
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .market-index {
+      min-width: 0;
+      padding: 13px 10px 14px;
+      text-align: center;
+    }
+
+    .market-index + .market-index {
+      border-left: 1px solid rgba(23, 25, 28, 0.13);
+    }
+
+    .market-index small {
+      display: block;
+      margin-bottom: 4px;
+      color: #665300;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .market-index strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .market-index em {
+      display: block;
+      margin-top: 3px;
+      color: #087a50;
+      font-size: 9px;
+      font-style: normal;
+      font-weight: 850;
+    }
+
+    .market-index em.down {
+      color: #b73c39;
+    }
+
+    .radar-shell {
+      margin-top: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+
+    .radar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 17px 17px 12px;
+    }
+
+    .radar-title-wrap {
+      min-width: 0;
+    }
+
+    .radar-title-wrap small {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 850;
+    }
+
+    .demo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 0 3px var(--yellow-soft);
+    }
+
+    .radar-title-wrap h2 {
+      font-size: 18px;
+      font-weight: 950;
+    }
+
+    .market-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 12px;
+      background: #eef0f2;
+    }
+
+    .market-switch button {
+      height: 31px;
+      padding: 0 9px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .market-switch button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 7px rgba(20, 24, 31, 0.08);
+    }
+
+    .radar-overview {
+      display: grid;
+      grid-template-columns: 1fr 84px;
+      gap: 14px;
+      align-items: center;
+      margin: 0 12px;
+      padding: 16px;
+      border-radius: 15px;
+      background: var(--yellow-soft);
+    }
+
+    .radar-overview small {
+      color: #7b6508;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .radar-overview strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 21px;
+      font-weight: 950;
+    }
+
+    .radar-overview p {
+      margin-top: 7px;
+      color: #655716;
+      font-size: 10.5px;
+      line-height: 1.5;
+    }
+
+    .pressure-ring {
+      width: 76px;
+      height: 76px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border-radius: 50%;
+      background: conic-gradient(var(--red) 0 var(--pressure), rgba(255, 255, 255, 0.85) var(--pressure) 100%);
+    }
+
+    .pressure-ring::before {
+      content: "";
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+
+    .pressure-ring span {
+      position: absolute;
+      font-size: 17px;
+      font-weight: 950;
+    }
+
+    .lens-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 14px 12px;
+    }
+
+    .lens-button {
+      min-width: 0;
+      min-height: 76px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: #f5f6f7;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .lens-button .icon {
+      width: 25px;
+      height: 25px;
+    }
+
+    .lens-button.active {
+      border-color: var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lens-detail {
+      margin: 0 12px 12px;
+      padding: 15px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfc;
+    }
+
+    .lens-detail-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lens-detail-head h3 {
+      font-size: 15px;
+      font-weight: 950;
+    }
+
+    .lens-detail-head p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+
+    .lens-score {
+      flex: 0 0 auto;
+      color: var(--red);
+      font-size: 20px;
+      font-weight: 950;
+    }
+
+    .lens-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 13px;
+    }
+
+    .lens-metric {
+      padding: 10px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .lens-metric small {
+      display: block;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 750;
+    }
+
+    .lens-metric strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .sector-radar-wrap {
+      display: grid;
+      grid-template-columns: 126px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .sector-radar {
+      width: 126px;
+      height: 126px;
+    }
+
+    .sector-radar .grid {
+      fill: none;
+      stroke: #dce0e5;
+      stroke-width: 1;
+    }
+
+    .sector-radar .shape {
+      fill: rgba(255, 214, 51, 0.42);
+      stroke: #c39700;
+      stroke-width: 2;
+    }
+
+    .sector-list-mini {
+      display: grid;
+      gap: 7px;
+    }
+
+    .sector-list-mini div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .sector-list-mini b {
+      color: var(--red);
+    }
+
+    .weather-row {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 13px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .weather-visual {
+      width: 92px;
+      height: 72px;
+      position: relative;
+    }
+
+    .weather-sun {
+      width: 48px;
+      height: 48px;
+      position: absolute;
+      left: 5px;
+      top: 2px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 0 8px rgba(255, 214, 51, 0.2);
+    }
+
+    .weather-cloud {
+      width: 60px;
+      height: 27px;
+      position: absolute;
+      right: 2px;
+      bottom: 7px;
+      border-radius: 18px;
+      background: #cfd5dc;
+    }
+
+    .weather-cloud::before,
+    .weather-cloud::after {
+      content: "";
+      position: absolute;
+      bottom: 8px;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .weather-cloud::before {
+      left: 9px;
+      width: 25px;
+      height: 25px;
+    }
+
+    .weather-cloud::after {
+      right: 9px;
+      width: 32px;
+      height: 32px;
+    }
+
+    .weather-visual.sun .weather-cloud {
+      display: none;
+    }
+
+    .weather-visual.cloud .weather-sun {
+      display: none;
+    }
+
+    .weather-visual.storm-cloud .weather-sun {
+      display: none;
+    }
+
+    .weather-visual.storm-cloud .weather-cloud {
+      background: #747d89;
+    }
+
+    .weather-copy strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 950;
+    }
+
+    .weather-copy span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.5;
+    }
+
+    .radar-news-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .radar-news-item {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 9px;
+      align-items: center;
+      padding: 9px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .radar-news-item .icon {
+      width: 26px;
+      height: 26px;
+      color: var(--blue);
+    }
+
+    .radar-news-item strong {
+      display: block;
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+
+    .radar-news-item small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 8.5px;
+    }
+
+    .principle-strip {
+      display: flex;
+      gap: 6px;
+      margin-top: 13px;
+      padding-top: 12px;
+      overflow-x: auto;
+      border-top: 1px solid var(--line);
+      scrollbar-width: none;
+    }
+
+    .principle-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .principle-chip {
+      flex: 0 0 auto;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--yellow-soft);
+      color: #705a00;
+      font-size: 9px;
+      font-weight: 850;
+    }
+
+    .radar-questions {
+      display: grid;
+      gap: 7px;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .radar-questions li {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 7px;
+      color: var(--ink-soft);
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+
+    .radar-questions li::before {
+      content: "?";
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .quick-menu-panel {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 15px 5px;
+      margin-top: 18px;
+      padding: 19px 9px 17px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+
+    .quick-icon {
+      width: 43px;
+      height: 43px;
+      border-radius: 14px;
+      box-shadow: none;
+    }
+
+    .quick-item:nth-child(5n + 1) .quick-icon {
+      color: #806400;
+      background: var(--yellow-soft);
+      border-color: #f1df8d;
+    }
+
+    .quick-item:nth-child(5n + 2) .quick-icon {
+      color: var(--blue);
+      background: var(--blue-soft);
+      border-color: #dbe6ff;
+    }
+
+    .quick-item:nth-child(5n + 3) .quick-icon {
+      color: #087a50;
+      background: var(--green-soft);
+      border-color: #d5efe4;
+    }
+
+    .quick-item:nth-child(5n + 4) .quick-icon {
+      color: var(--violet);
+      background: var(--violet-soft);
+      border-color: #e2dfff;
+    }
+
+    .quick-item:nth-child(5n) .quick-icon {
+      color: var(--ink-soft);
+      background: #f1f3f5;
+      border-color: #e5e7ea;
+    }
+
+    .quick-item span {
+      min-height: 28px;
+      display: grid;
+      place-items: start center;
+      margin-top: 7px;
+      color: var(--ink-soft);
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .content-section {
+      margin-top: 24px;
+    }
+
+    .summary-card {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 14px;
+      align-items: center;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--surface);
+    }
+
+    .summary-card small {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .summary-amount {
+      margin-top: 6px;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .summary-change {
+      margin-top: 8px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .summary-ring {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--yellow) 0 42%, var(--blue) 42% 71%, var(--green) 71% 88%, #e7e9ec 88% 100%);
+    }
+
+    .summary-ring::after {
+      content: "4종목";
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 850;
+    }
+
+    .signal-banner {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 44px 1fr 20px;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+      padding: 15px 16px;
+      border: 1px solid #f1d9d6;
+      border-radius: 16px;
+      background: var(--red-soft);
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .signal-banner-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--red);
+    }
+
+    .signal-banner strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .signal-banner span {
+      display: block;
+      color: #7c5654;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .group-chips {
+      display: flex;
+      gap: 7px;
+      margin: 4px -20px 18px;
+      padding: 0 20px 3px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .group-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .group-chip {
+      flex: 0 0 auto;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .group-chip.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .watch-summary {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--surface);
+    }
+
+    .watch-summary small {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .watch-summary strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 20px;
+    }
+
+    .watch-summary span {
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .watch-row {
+      grid-template-columns: 1fr 72px 64px;
+    }
+
+    .stock-name strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .stock-name small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .mini-chart {
+      width: 68px;
+      height: 30px;
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .mini-chart.down {
+      stroke: var(--red);
+    }
+
+    .stock-price {
+      text-align: right;
+    }
+
+    .stock-price strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .stock-price small {
+      display: block;
+      margin-top: 3px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .stock-price small.down {
+      color: var(--red);
+    }
+
+    .discover-hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 225px;
+      padding: 22px 20px;
+      border-radius: 20px;
+      background: #e9f5ef;
+      border: 1px solid #d1e9dd;
+    }
+
+    .discover-hero .eyebrow {
+      color: #087a50;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .discover-hero h1 {
+      max-width: 260px;
+      margin-top: 10px;
+      font-size: 24px;
+      line-height: 1.32;
+      font-weight: 950;
+    }
+
+    .discover-hero p {
+      max-width: 250px;
+      margin-top: 8px;
+      color: #4f655b;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .discover-visual {
+      width: 130px;
+      height: 72px;
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+    }
+
+    .discover-visual path {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .discover-visual circle {
+      fill: var(--yellow);
+      stroke: var(--ink);
+      stroke-width: 2;
+    }
+
+    .discover-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .discover-card {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 46px 1fr auto;
+      gap: 13px;
+      align-items: center;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .discover-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .discover-card:nth-child(2) .discover-icon {
+      color: var(--violet);
+      background: var(--violet-soft);
+    }
+
+    .discover-card:nth-child(3) .discover-icon {
+      color: #806400;
+      background: var(--yellow-soft);
+    }
+
+    .discover-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .discover-card small {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .news-header {
+      min-height: auto;
+      display: block;
+      padding-bottom: 0;
+    }
+
+    .news-title-row {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .news-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 0 -20px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .news-tab {
+      height: 48px;
+      position: relative;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .news-tab::after {
+      content: "";
+      position: absolute;
+      left: 24%;
+      right: 24%;
+      bottom: -1px;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: transparent;
+    }
+
+    .news-tab.active {
+      color: var(--ink);
+    }
+
+    .news-tab.active::after {
+      background: var(--ink);
+    }
+
+    .news-panel {
+      display: none;
+      padding: 16px 20px 114px;
+    }
+
+    .news-panel.active {
+      display: block;
+      animation: panel-in 160ms ease-out;
+    }
+
+    @keyframes panel-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .mood-card {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 14px;
+      align-items: center;
+      padding: 19px;
+      border-radius: 18px;
+      background: var(--yellow-soft);
+      border: 1px solid #f0df94;
+    }
+
+    .mood-card small {
+      color: #7a6507;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .mood-card h2 {
+      margin-top: 7px;
+      font-size: 19px;
+      line-height: 1.32;
+      font-weight: 950;
+    }
+
+    .mood-card p {
+      margin-top: 7px;
+      color: #6d5c13;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .mood-gauge {
+      width: 82px;
+      height: 82px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--red) 0 78%, rgba(255, 255, 255, 0.75) 78% 100%);
+    }
+
+    .mood-gauge::after {
+      content: "78°\A과열";
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink);
+      white-space: pre;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.25;
+      font-weight: 900;
+    }
+
+    .feed-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 2px 11px;
+    }
+
+    .feed-label h2 {
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .feed-label span {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+    }
+
+    .community-feed {
+      display: grid;
+      gap: 10px;
+    }
+
+    .post-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+    }
+
+    .post-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .avatar.green {
+      color: #087a50;
+      background: var(--green-soft);
+    }
+
+    .post-author {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .post-author strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .post-author small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .stock-tag {
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #f1f3f5;
+      color: var(--ink-soft);
+      font-size: 9px;
+      font-weight: 850;
+    }
+
+    .post-card h3 {
+      margin-top: 13px;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 850;
+    }
+
+    .post-card p {
+      margin-top: 7px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .post-reactions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+    }
+
+    .post-reactions span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .post-reactions .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .reflection-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      gap: 11px;
+      align-items: center;
+      margin: 10px 0;
+      padding: 13px 14px;
+      border: 1px solid #efd4d1;
+      border-radius: 15px;
+      background: var(--red-soft);
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .reflection-strip .shield-box {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--red);
+    }
+
+    .reflection-strip strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .reflection-strip span {
+      color: #7d5653;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .reflection-strip b {
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .news-list {
+      border-radius: 16px;
+    }
+
+    .news-row {
+      grid-template-columns: 52px 1fr;
+    }
+
+    .news-thumb {
+      width: 52px;
+      height: 52px;
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .news-row:nth-child(2) .news-thumb {
+      color: #087a50;
+      background: var(--green-soft);
+    }
+
+    .news-row:nth-child(3) .news-thumb {
+      color: #806400;
+      background: var(--yellow-soft);
+    }
+
+    .news-meta {
+      display: flex;
+      gap: 7px;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .content-feature {
+      overflow: hidden;
+      border: 1px solid #d8e3fa;
+      border-radius: 18px;
+      background: var(--blue-soft);
+    }
+
+    .content-cover {
+      min-height: 160px;
+      position: relative;
+      padding: 20px;
+    }
+
+    .content-cover small {
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .content-cover h2 {
+      max-width: 235px;
+      margin-top: 8px;
+      font-size: 21px;
+      line-height: 1.35;
+      font-weight: 950;
+    }
+
+    .content-cover .icon {
+      width: 72px;
+      height: 72px;
+      position: absolute;
+      right: 16px;
+      bottom: 10px;
+      color: rgba(62, 114, 223, 0.32);
+    }
+
+    .content-caption {
+      padding: 14px 18px 16px;
+      border-top: 1px solid #d8e3fa;
+      background: rgba(255, 255, 255, 0.56);
+      color: #52617e;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .content-card {
+      min-height: 145px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+
+    .content-card .content-icon {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      color: #087a50;
+      background: var(--green-soft);
+    }
+
+    .content-card:nth-child(2) .content-icon {
+      color: #806400;
+      background: var(--yellow-soft);
+    }
+
+    .content-card strong {
+      display: block;
+      margin-top: 13px;
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 850;
+    }
+
+    .content-card small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .securities-dock {
+      position: absolute;
+      z-index: 30;
+      left: 12px;
+      right: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .dock-back {
+      width: 46px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.97);
+      color: var(--ink);
+      box-shadow: 0 10px 28px rgba(20, 24, 31, 0.13);
+      backdrop-filter: blur(18px);
+    }
+
+    .securities-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 0 10px 28px rgba(20, 24, 31, 0.13);
+      backdrop-filter: blur(18px);
+    }
+
+    .security-tab {
+      min-width: 0;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 2px;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 850;
+    }
+
+    .security-tab .icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    .security-tab.active {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    dialog {
+      width: min(calc(100% - 28px), 354px);
+      max-width: none;
+      margin: auto;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 22px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 28px 80px rgba(20, 24, 31, 0.28);
+    }
+
+    dialog::backdrop {
+      background: rgba(19, 22, 27, 0.48);
+      backdrop-filter: blur(4px);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 20px 14px;
+    }
+
+    .dialog-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--red);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .dialog-kicker .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .dialog-head h2 {
+      max-width: 245px;
+      margin-top: 7px;
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 950;
+    }
+
+    .dialog-close {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 11px;
+      background: #f1f3f5;
+      color: var(--ink-soft);
+      font-size: 20px;
+    }
+
+    .risk-meter {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin: 0 20px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--red-soft);
+    }
+
+    .risk-meter small {
+      display: block;
+      color: #8b5a56;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .risk-meter strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .risk-score {
+      min-width: 58px;
+      color: var(--red);
+      font-size: 22px;
+      font-weight: 950;
+      text-align: right;
+    }
+
+    .reflection-questions {
+      display: grid;
+      gap: 9px;
+      padding: 16px 20px 18px;
+    }
+
+    .question-row {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 9px;
+      align-items: start;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .question-number {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+      padding: 0 20px 20px;
+    }
+
+    .dialog-button {
+      height: 46px;
+      border-radius: 14px;
+      background: #eef0f2;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .dialog-button.primary {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .toast {
+      position: absolute;
+      z-index: 60;
+      left: 50%;
+      bottom: 92px;
+      max-width: calc(100% - 36px);
+      padding: 11px 15px;
+      border-radius: 12px;
+      background: rgba(29, 31, 35, 0.94);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 750;
+      line-height: 1.4;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: opacity 160ms ease, transform 160ms ease;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .integration-workbench {
+      width: min(100%, 980px);
+      display: grid;
+      grid-template-columns: 390px minmax(0, 500px);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .host-column,
+    .plugin-column {
+      min-width: 0;
+    }
+
+    .surface-label {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      color: #5f6670;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .surface-label span:last-child {
+      color: #8b929b;
+      font-size: 9px;
+    }
+
+    .plugin-panel {
+      height: 844px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 28px;
+      background: var(--surface);
+      box-shadow: 0 30px 80px rgba(20, 24, 31, 0.2);
+    }
+
+    .plugin-panel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .plugin-header {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 72px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+    }
+
+    .plugin-identity {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .plugin-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .plugin-mark .icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .plugin-identity strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 950;
+    }
+
+    .plugin-identity small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 750;
+    }
+
+    .connection-state {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #087a50;
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .connection-state::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+
+    .plugin-panel .radar-shell {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .plugin-panel .radar-head {
+      padding: 22px 20px 14px;
+    }
+
+    .plugin-panel .radar-overview {
+      margin: 0 20px;
+      padding: 20px;
+    }
+
+    .plugin-panel .lens-grid {
+      padding: 16px 20px;
+    }
+
+    .plugin-panel .lens-detail {
+      margin: 0 20px 20px;
+      padding: 18px 0 4px;
+    }
+
+    .plugin-tabs {
+      position: sticky;
+      top: 72px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 20px 0;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .plugin-tab {
+      height: 42px;
+      position: relative;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .plugin-tab.active {
+      color: var(--ink);
+    }
+
+    .plugin-tab.active::after {
+      content: "";
+      position: absolute;
+      right: 18px;
+      bottom: -1px;
+      left: 18px;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--yellow);
+    }
+
+    .plugin-view {
+      display: none;
+    }
+
+    .plugin-view.active {
+      display: block;
+    }
+
+    .plugin-panel .lens-detail {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .note-entry {
+      width: calc(100% - 40px);
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: -2px 20px 16px;
+      border: 1px solid #b9e3cf;
+      border-radius: 13px;
+      background: #eaf8f2;
+      color: #087a50;
+      font-size: 12px;
+      font-weight: 950;
+      box-shadow: 0 5px 14px rgba(0, 132, 83, 0.08);
+    }
+
+    .note-entry .icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .note-entry:hover {
+      background: #def4e9;
+    }
+
+    .records-panel {
+      padding: 20px;
+    }
+
+    .records-head h2 {
+      font-size: 20px;
+      font-weight: 950;
+    }
+
+    .records-head p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .records-search {
+      width: 100%;
+      height: 44px;
+      margin-top: 16px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f6f7f8;
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .records-search:focus {
+      border-color: #b89a20;
+      background: #fff;
+      box-shadow: 0 0 0 3px var(--yellow-soft);
+    }
+
+    .record-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .record-card {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfcfc;
+    }
+
+    .record-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .record-meta strong {
+      color: #725d00;
+      font-size: 10px;
+    }
+
+    .record-card p {
+      margin-top: 9px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .record-snapshot {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.45;
+    }
+
+    .record-empty {
+      padding: 70px 20px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .note-context {
+      margin: 0 20px;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: var(--yellow-soft);
+    }
+
+    .note-context strong,
+    .note-context span {
+      display: block;
+    }
+
+    .note-context strong {
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .note-context span {
+      margin-top: 4px;
+      color: #725f18;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .note-field {
+      display: block;
+      padding: 14px 20px 16px;
+    }
+
+    .note-field span {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ink-soft);
+      font-size: 10px;
+      font-weight: 850;
+    }
+
+    .note-field textarea {
+      width: 100%;
+      min-height: 130px;
+      resize: vertical;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.55;
+      outline: none;
+    }
+
+    .note-field textarea:focus {
+      border-color: #b89a20;
+      box-shadow: 0 0 0 3px var(--yellow-soft);
+    }
+
+    #noteDialog {
+      width: min(calc(100% - 28px), 410px);
+    }
+
+    .open-plugin-button {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      border-radius: 13px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    @media (min-width: 540px) {
+      body {
+        padding: 24px;
+      }
+
+      .phone {
+        height: 844px;
+        min-height: 844px;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 28px;
+        box-shadow: 0 30px 80px rgba(20, 24, 31, 0.24);
+      }
+    }
+
+    @media (max-width: 919px) {
+      body {
+        display: block;
+        background: var(--canvas);
+      }
+
+      .integration-workbench {
+        width: 100%;
+        display: block;
+      }
+
+      .surface-label {
+        display: none;
+      }
+
+      .phone,
+      .plugin-panel {
+        width: min(100%, 500px);
+        margin: 0 auto;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .plugin-column {
+        border-top: 8px solid #dfe3e8;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/><path d="M9.5 19v-5h5v5"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M7.5 8c-2.8 0-3.2-4 0-4 2.3 0 4.5 4 4.5 4s2.2-4 4.5-4c3.2 0 2.8 4 0 4"/></symbol>
+    <symbol id="i-pay" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M7 15h3"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5h14a2 2 0 0 1 2 2V19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 8h18c0-1-3-1-3-8"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5.3-3.3 8.7-8 10-4.7-1.3-8-4.7-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4C11 4 5 8 5 14c0 3 2 5 5 5 6 0 10-6 10-15Z"/><path d="M4 21c3-6 7-9 13-12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M14 3.5A7.5 7.5 0 0 1 20.5 10H14V3.5Z"/></symbol>
+    <symbol id="i-score" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 14 4-4M7 18h10"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M8 15c-1.3-1.1-2-2.7-2-4.5a6 6 0 1 1 12 0c0 1.8-.7 3.4-2 4.5-.8.7-1 1.2-1 2H9c0-.8-.2-1.3-1-2Z"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m4 17 6-6 4 4 6-8"/><path d="M15 7h5v5"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="6" rx="5" ry="2.5"/><path d="M4 6v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V6M4 10v4c0 1.4 2.2 2.5 5 2.5 1.3 0 2.5-.2 3.4-.7"/><path d="M14 13h7v7h-7zM17.5 15v3M16 16.5h3"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.7a5.5 5.5 0 0 0-7.8 0L12 6.8l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H6l-4 2 1.5-5A9 9 0 1 1 21 12Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-thermometer" viewBox="0 0 24 24"><path d="M9 14.8V5a3 3 0 0 1 6 0v9.8a5 5 0 1 1-6 0Z"/><path d="M12 8v9"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><path d="m12 3 8.5 6.2-3.2 10H6.7l-3.2-10L12 3Z"/><path d="m12 7 4.7 3.4-1.8 5.5H9.1l-1.8-5.5L12 7ZM12 3v9"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-pigeon" viewBox="0 0 24 24"><path d="M4 14c2.8-5.3 7.8-7.6 12-5.5l3-2-.7 4.1c1.2 1.2 1.7 2.8 1.7 4.4-4.8 2.6-10.5 2.4-16-.9Z"/><path d="M8 13c2 0 3.7.7 5 2M7 17l-2 4M12 17l1 4"/><circle cx="16.2" cy="9.8" r=".5" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+
+  <div class="integration-workbench">
+    <section class="host-column" aria-label="연동 대상 MTS 예시">
+      <div class="surface-label"><span>MTS 앱 예시</span><span>HOST</span></div>
+      <main class="phone" aria-label="모바일 증권 앱 데모">
+    <section class="view active" id="payHomeView" aria-label="페이 홈">
+      <header class="app-header">
+        <div class="wordmark">
+          <div class="brand-mark" aria-hidden="true">K</div>
+          <div>
+            <strong>KAVEST</strong>
+            <small>pay &amp; invest</small>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-button" type="button" aria-label="알림" data-toast="새로운 알림이 없어요."><svg class="icon"><use href="#i-bell" /></svg></button>
+          <button class="icon-button" type="button" aria-label="내 정보" data-toast="내 정보는 데모에서 제공되지 않아요."><svg class="icon"><use href="#i-user" /></svg></button>
+        </div>
+      </header>
+
+      <div class="home-content">
+        <div class="greeting">
+          <small>7월 10일 금요일</small>
+          <h1>민지님, 오늘의 금융을<br />한눈에 확인해요</h1>
+        </div>
+
+        <section class="wallet-card" aria-label="총 자산">
+          <span class="wallet-label">총 보유 자산</span>
+          <div class="wallet-amount">3,420,000원</div>
+          <span class="wallet-change"><svg class="icon"><use href="#i-trend" /></svg> 오늘 18,400원 증가</span>
+          <svg class="wallet-chart" viewBox="0 0 350 64" preserveAspectRatio="none" aria-hidden="true">
+            <path class="grid-line" d="M0 47H350" />
+            <path class="asset-line" d="M0 52 C26 51 33 40 57 43 S93 50 112 36 S148 19 171 27 S213 42 237 30 S273 31 293 19 S329 18 350 8" />
+          </svg>
+        </section>
+
+        <div class="home-actions" aria-label="빠른 금융 메뉴">
+          <button class="home-action" type="button" data-toast="송금 화면은 데모에서 제공되지 않아요."><i class="home-action-icon"><svg class="icon"><use href="#i-pay" /></svg></i><span>송금</span></button>
+          <button class="home-action" type="button" data-toast="결제 화면은 데모에서 제공되지 않아요."><i class="home-action-icon"><svg class="icon"><use href="#i-wallet" /></svg></i><span>결제</span></button>
+          <button class="home-action" type="button" data-toast="자산 화면은 데모에서 제공되지 않아요."><i class="home-action-icon"><svg class="icon"><use href="#i-pie" /></svg></i><span>자산</span></button>
+          <button class="home-action" type="button" data-view="security"><i class="home-action-icon"><svg class="icon"><use href="#i-chart" /></svg></i><span>증권</span></button>
+        </div>
+
+        <div class="block-title">
+          <h2>오늘의 금융</h2>
+          <span>맞춤 추천</span>
+        </div>
+        <section class="finance-list" aria-label="오늘의 금융 추천">
+          <button class="finance-row" type="button" data-view="security">
+            <i class="row-icon yellow"><svg class="icon"><use href="#i-shield" /></svg></i>
+            <span><strong>투자 습관 한 번 점검하기</strong><small>서두르는 마음보다 내 기준을 먼저 확인해요</small></span>
+            <svg class="icon chevron"><use href="#i-chevron" /></svg>
+          </button>
+          <button class="finance-row" type="button" data-toast="자동 저축 화면은 데모에서 제공되지 않아요.">
+            <i class="row-icon"><svg class="icon"><use href="#i-coins" /></svg></i>
+            <span><strong>이번 달 자동 저축</strong><small>목표까지 68% 모았어요</small></span>
+            <svg class="icon chevron"><use href="#i-chevron" /></svg>
+          </button>
+        </section>
+      </div>
+
+      <nav class="home-bottom-nav" aria-label="페이 하단 메뉴">
+        <button class="home-nav-item active" type="button" aria-current="page"><i class="nav-icon-wrap"><svg class="icon"><use href="#i-home" /></svg></i><span>홈</span></button>
+        <button class="home-nav-item" type="button" data-toast="혜택 화면은 데모에서 제공되지 않아요."><i class="nav-icon-wrap"><svg class="icon"><use href="#i-gift" /></svg></i><span>혜택</span></button>
+        <button class="home-nav-item" type="button" data-toast="결제 화면은 데모에서 제공되지 않아요."><i class="nav-icon-wrap"><svg class="icon"><use href="#i-pay" /></svg></i><span>결제</span></button>
+        <button class="home-nav-item" type="button" data-toast="자산 화면은 데모에서 제공되지 않아요."><i class="nav-icon-wrap"><svg class="icon"><use href="#i-wallet" /></svg></i><span>자산</span></button>
+        <button class="home-nav-item" id="openSecurityTab" type="button" data-view="security"><i class="nav-icon-wrap"><svg class="icon"><use href="#i-chart" /></svg></i><span>증권</span></button>
+      </nav>
+    </section>
+
+    <section class="view" id="securityView" aria-label="증권 홈">
+      <header class="section-header">
+        <div class="section-title-wrap"><h1 class="section-title">증권</h1><span class="live-badge">DEMO</span></div>
+        <div class="header-actions">
+          <button class="icon-button" type="button" aria-label="종목 검색" data-toast="종목 검색은 데모에서 제공되지 않아요."><svg class="icon"><use href="#i-search" /></svg></button>
+          <button class="account-button" type="button" data-toast="내 계좌 화면은 데모에서 제공되지 않아요."><svg class="icon"><use href="#i-user" /></svg>내 계좌</button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <div class="market-meta"><span>데모 시세 · 15:30</span><span class="market-open">장중 예시</span></div>
+        <section class="signal-hero" aria-label="오늘의 시장 요약">
+          <div class="signal-hero-copy">
+            <span class="signal-kicker">오늘의 국내 시장</span>
+            <svg class="icon signal-hero-shield" aria-hidden="true"><use href="#i-chart" /></svg>
+            <h1>시장 흐름을<br />한눈에 확인해요</h1>
+            <p>KOSPI와 KOSDAQ의 지수와 주요 시장 움직임을 확인하세요.</p>
+          </div>
+          <div class="market-grid">
+            <div class="market-index"><small>KOSPI</small><strong>2,960.90</strong><em>+0.26%</em></div>
+            <div class="market-index"><small>KOSDAQ</small><strong>843.58</strong><em>+1.40%</em></div>
+            <div class="market-index"><small>높은 온도</small><strong>87°</strong><em class="down">과열</em></div>
+          </div>
+          <button class="open-plugin-button" type="button" data-open-plugin><svg class="icon"><use href="#i-shield" /></svg>FOMO Shield 열기</button>
+        </section>
+
+        <section class="quick-menu-panel" aria-label="증권 빠른 메뉴">
+          <button class="quick-item" type="button" data-toast="IRA 메뉴는 데모에서 제공되지 않아요."><i class="quick-icon"><svg class="icon"><use href="#i-building" /></svg></i><span>IRA</span></button>
+          <button class="quick-item" type="button" data-toast="ISA 메뉴는 데모에서 제공되지 않아요."><i class="quick-icon"><svg class="icon"><use href="#i-shield" /></svg></i><span>ISA</span></button>
+          <button class="quick-item" type="button" data-toast="연금 메뉴는 데모에서 제공되지 않아요."><i class="quick-icon"><svg class="icon"><use href="#i-clock" /></svg></i><span>연금</span></button>
+          <button class="quick-item" type="button" data-toast="펀드 메뉴는 데모에서 제공되지 않아요."><i class="quick-icon"><svg class="icon"><use href="#i-pie" /></svg></i><span>펀드</span></button>
+          <button class="quick-item" type="button" data-toast="신용점수 메뉴는 데모에서 제공되지 않아요."><i class="quick-icon"><svg class="icon"><use href="#i-score" /></svg></i><span>신용 점수</span></button>
+          <button class="quick-item" type="button" data-view="discover"><i class="quick-icon"><svg class="icon"><use href="#i-bulb" /></svg></i><span>투자<br />인사이트</span></button>
+          <button class="quick-item" type="button" data-view="watch"><i class="quick-icon"><svg class="icon"><use href="#i-trend" /></svg></i><span>실시간<br />상승</span></button>
+          <button class="quick-item" type="button" data-toast="주식 모으기는 데모에서 제공되지 않아요."><i class="quick-icon"><svg class="icon"><use href="#i-coins" /></svg></i><span>주식<br />모으기</span></button>
+          <button class="quick-item" type="button" data-open-reflection><i class="quick-icon"><svg class="icon"><use href="#i-sparkle" /></svg></i><span>AI<br />인사이트</span></button>
+          <button class="quick-item" type="button" data-toast="전체 메뉴는 데모에서 제공되지 않아요."><i class="quick-icon"><svg class="icon"><use href="#i-grid" /></svg></i><span>전체 메뉴</span></button>
+        </section>
+
+        <section class="content-section">
+          <div class="block-title"><h2>내 투자 요약</h2><button type="button" data-toast="상세 투자 내역은 데모에서 제공되지 않아요.">자세히</button></div>
+          <div class="summary-card">
+            <div><small>투자 중인 자산</small><div class="summary-amount">2,180,000원</div><div class="summary-change">오늘 +12,700원 · +0.59%</div></div>
+            <div class="summary-ring" aria-label="4개 종목 보유"></div>
+          </div>
+          <button class="signal-banner" type="button" data-view="news">
+            <i class="signal-banner-icon"><svg class="icon"><use href="#i-shield" /></svg></i>
+            <span><strong>급등주 언급이 평소보다 많아요</strong><span>소식에서 분위기와 근거를 나누어 확인해요</span></span>
+            <svg class="icon chevron"><use href="#i-chevron" /></svg>
+          </button>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="watchView" aria-label="관심 종목">
+      <header class="section-header">
+        <div class="section-title-wrap"><h1 class="section-title">관심</h1><span class="live-badge">12종목</span></div>
+        <div class="header-actions"><button class="icon-button" type="button" aria-label="종목 검색" data-toast="종목 검색은 데모에서 제공되지 않아요."><svg class="icon"><use href="#i-search" /></svg></button><button class="icon-button" type="button" aria-label="알림" data-toast="가격 알림이 2개 설정되어 있어요."><svg class="icon"><use href="#i-bell" /></svg></button></div>
+      </header>
+      <div class="page-content">
+        <div class="group-chips" aria-label="관심 종목 그룹"><button class="group-chip active" type="button">전체</button><button class="group-chip" type="button">장기 투자</button><button class="group-chip" type="button">반도체</button><button class="group-chip" type="button">배당</button></div>
+        <section class="watch-summary"><div><small>오늘 움직임이 큰 종목</small><strong>3개</strong></div><span>장중 기준 15:30</span></section>
+        <div class="block-title"><h2>내 관심 종목</h2><span>가격순</span></div>
+        <section class="watch-list" aria-label="관심 종목 목록">
+          <button class="watch-row" type="button" data-toast="삼성전자 상세 화면은 데모에서 제공되지 않아요."><span class="stock-name"><strong>삼성전자</strong><small>005930 · KOSPI</small></span><svg class="mini-chart" viewBox="0 0 68 30" aria-hidden="true"><path d="M2 24 12 20 20 22 29 13 37 16 46 8 56 11 66 4" /></svg><span class="stock-price"><strong>87,400</strong><small>+1.39%</small></span></button>
+          <button class="watch-row" type="button" data-toast="SK하이닉스 상세 화면은 데모에서 제공되지 않아요."><span class="stock-name"><strong>SK하이닉스</strong><small>000660 · KOSPI</small></span><svg class="mini-chart" viewBox="0 0 68 30" aria-hidden="true"><path d="M2 25 10 18 19 21 28 15 37 17 46 10 55 12 66 5" /></svg><span class="stock-price"><strong>298,500</strong><small>+2.58%</small></span></button>
+          <button class="watch-row" type="button" data-toast="NAVER 상세 화면은 데모에서 제공되지 않아요."><span class="stock-name"><strong>NAVER</strong><small>035420 · KOSPI</small></span><svg class="mini-chart down" viewBox="0 0 68 30" aria-hidden="true"><path d="M2 5 11 9 19 7 28 16 37 13 46 21 55 18 66 26" /></svg><span class="stock-price"><strong>257,000</strong><small class="down">-0.96%</small></span></button>
+          <button class="watch-row" type="button" data-toast="알리바바 상세 화면은 데모에서 제공되지 않아요."><span class="stock-name"><strong>알리바바</strong><small>BABA · NYSE</small></span><svg class="mini-chart" viewBox="0 0 68 30" aria-hidden="true"><path d="M2 24 10 23 18 18 26 20 35 12 44 9 53 11 66 3" /></svg><span class="stock-price"><strong>$128.40</strong><small>+4.82%</small></span></button>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="discoverView" aria-label="투자 발견">
+      <header class="section-header">
+        <div class="section-title-wrap"><h1 class="section-title">발견</h1></div>
+        <div class="header-actions"><button class="icon-button" type="button" aria-label="종목 검색" data-toast="종목 검색은 데모에서 제공되지 않아요."><svg class="icon"><use href="#i-search" /></svg></button></div>
+      </header>
+      <div class="page-content">
+        <section class="discover-hero">
+          <span class="eyebrow">이번 주 투자 인사이트</span>
+          <h1>빠른 종목보다<br />오래 볼 기준을 찾아요</h1>
+          <p>최근 3개월의 관심 흐름과 내 투자 습관을 함께 살펴봤어요.</p>
+          <svg class="discover-visual" viewBox="0 0 130 72" aria-hidden="true"><path d="M5 61 31 48 48 53 72 27 91 34 122 9"/><circle cx="72" cy="27" r="6"/><circle cx="122" cy="9" r="6"/></svg>
+        </section>
+        <section class="content-section">
+          <div class="block-title"><h2>오늘의 발견</h2><span>3개</span></div>
+          <div class="discover-list">
+            <button class="discover-card" type="button" data-toast="투자 기준 콘텐츠는 데모에서 제공되지 않아요."><i class="discover-icon"><svg class="icon"><use href="#i-shield" /></svg></i><span><strong>급등 뒤에도 남는 투자 근거</strong><small>가격과 기업의 변화를 나누어 봐요</small></span><svg class="icon chevron"><use href="#i-chevron" /></svg></button>
+            <button class="discover-card" type="button" data-toast="분산 투자 콘텐츠는 데모에서 제공되지 않아요."><i class="discover-icon"><svg class="icon"><use href="#i-pie" /></svg></i><span><strong>한 종목에 마음이 쏠릴 때</strong><small>내 자산에서 차지하는 비중을 확인해요</small></span><svg class="icon chevron"><use href="#i-chevron" /></svg></button>
+            <button class="discover-card" type="button" data-toast="장기 투자 콘텐츠는 데모에서 제공되지 않아요."><i class="discover-icon"><svg class="icon"><use href="#i-clock" /></svg></i><span><strong>1년 뒤에도 지킬 수 있는 계획</strong><small>보유 기간과 손실 범위를 정해요</small></span><svg class="icon chevron"><use href="#i-chevron" /></svg></button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="newsView" aria-label="증권 소식">
+      <header class="section-header news-header">
+        <div class="news-title-row">
+          <div class="section-title-wrap"><h1 class="section-title">소식</h1><span class="live-badge">DEMO</span></div>
+          <button class="icon-button" type="button" aria-label="소식 알림" data-toast="새로운 소식 알림이 없어요."><svg class="icon"><use href="#i-bell" /></svg></button>
+        </div>
+        <nav class="news-tabs" aria-label="소식 메뉴" role="tablist">
+          <button class="news-tab active" type="button" role="tab" aria-selected="true" data-panel="communityPanel">커뮤니티</button>
+          <button class="news-tab" type="button" role="tab" aria-selected="false" data-panel="newsPanel">뉴스</button>
+          <button class="news-tab" type="button" role="tab" aria-selected="false" data-panel="contentPanel">콘텐츠</button>
+        </nav>
+      </header>
+
+      <section class="news-panel active" id="communityPanel" role="tabpanel">
+        <article class="mood-card">
+          <div><small>오늘의 커뮤니티 온도</small><h2>급등주 언급이<br />빠르게 늘었어요</h2><p>기대와 확인된 사실을 나누어 보면 판단이 선명해져요.</p></div>
+          <div class="mood-gauge" aria-label="커뮤니티 온도 78도, 과열"></div>
+        </article>
+        <div class="feed-label"><h2>지금 많이 보는 이야기</h2><span>데모 데이터</span></div>
+        <div class="community-feed">
+          <article class="post-card">
+            <div class="post-head"><span class="avatar">리</span><span class="post-author"><strong>리듬투자자</strong><small>3분 전 · 장기 투자자</small></span><span class="stock-tag">알리바바</span></div>
+            <h3>알리바바가 급등해서 지금 안 사면 늦을 것 같아요</h3>
+            <p>뉴스도 계속 나오고 거래량도 커져서 오늘 조금 담아볼까 고민 중입니다.</p>
+            <div class="post-reactions"><span><svg class="icon"><use href="#i-heart" /></svg> 공감 28</span><span><svg class="icon"><use href="#i-message" /></svg> 댓글 11</span></div>
+          </article>
+          <button class="reflection-strip" type="button" data-open-reflection>
+            <i class="shield-box"><svg class="icon"><use href="#i-shield" /></svg></i>
+            <span><strong>잠깐, 서두르는 마음이 보여요</strong><span>가격보다 내 투자 기준을 먼저 확인해볼까요?</span></span>
+            <b>점검</b>
+          </button>
+          <article class="post-card">
+            <div class="post-head"><span class="avatar green">온</span><span class="post-author"><strong>온도낮추기</strong><small>12분 전 · 분산 투자자</small></span><span class="stock-tag">반도체</span></div>
+            <h3>오늘 반도체가 강하지만 비중부터 확인했어요</h3>
+            <p>이미 포트폴리오의 35%라서 추가 매수보다 다음 실적 발표까지 지켜보려고 합니다.</p>
+            <div class="post-reactions"><span><svg class="icon"><use href="#i-heart" /></svg> 공감 46</span><span><svg class="icon"><use href="#i-message" /></svg> 댓글 7</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="news-panel" id="newsPanel" role="tabpanel">
+        <div class="market-meta"><span>오늘의 주요 뉴스</span><span>15:30 기준</span></div>
+        <section class="news-list" aria-label="주요 증권 뉴스">
+          <button class="news-row" type="button" data-toast="뉴스 상세는 데모에서 제공되지 않아요."><i class="news-thumb"><svg class="icon"><use href="#i-chart" /></svg></i><span><strong>반도체 대형주, 실적 기대에 동반 강세</strong><small>확인된 실적 전망과 시장 기대를 나누어 정리했어요</small><span class="news-meta">경제데일리 · 18분 전</span></span></button>
+          <button class="news-row" type="button" data-toast="뉴스 상세는 데모에서 제공되지 않아요."><i class="news-thumb"><svg class="icon"><use href="#i-building" /></svg></i><span><strong>연기금 순매수 전환, 대형주 중심 유입</strong><small>수급 변화가 단기 가격에 미친 영향을 살펴봐요</small><span class="news-meta">마켓리포트 · 42분 전</span></span></button>
+          <button class="news-row" type="button" data-toast="뉴스 상세는 데모에서 제공되지 않아요."><i class="news-thumb"><svg class="icon"><use href="#i-trend" /></svg></i><span><strong>테마주 거래대금 급증, 변동성 확대</strong><small>오른 이유와 앞으로 확인할 숫자를 구분했어요</small><span class="news-meta">증권브리핑 · 1시간 전</span></span></button>
+        </section>
+        <button class="signal-banner" type="button" data-open-reflection>
+          <i class="signal-banner-icon"><svg class="icon"><use href="#i-shield" /></svg></i>
+          <span><strong>뉴스를 보고 바로 사고 싶어졌나요?</strong><span>결정 전 확인할 질문을 짧게 살펴봐요</span></span>
+          <svg class="icon chevron"><use href="#i-chevron" /></svg>
+        </button>
+      </section>
+
+      <section class="news-panel" id="contentPanel" role="tabpanel">
+        <article class="content-feature">
+          <div class="content-cover"><small>이번 주 투자 습관</small><h2>지금 사야 한다는 마음과 거리 두는 법</h2><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg></div>
+          <p class="content-caption">보유 기간, 손실 범위, 투자 근거를 3분 안에 확인하는 방법을 준비했어요.</p>
+        </article>
+        <div class="content-grid">
+          <article class="content-card"><i class="content-icon"><svg class="icon"><use href="#i-clock" /></svg></i><strong>5분 뒤에도 같은 결정일까요?</strong><small>충동과 계획을 구분하는 짧은 질문</small></article>
+          <article class="content-card"><i class="content-icon"><svg class="icon"><use href="#i-news" /></svg></i><strong>뉴스 제목과 투자 근거 나누기</strong><small>좋은 소식이 이미 반영됐는지 확인해요</small></article>
+        </div>
+      </section>
+    </section>
+
+    <div class="securities-dock" id="securitiesDock" hidden>
+      <button class="dock-back" id="backPayHome" type="button" aria-label="페이 홈으로 돌아가기"><svg class="icon"><use href="#i-arrow-left" /></svg></button>
+      <nav class="securities-tabs" aria-label="증권 하단 메뉴">
+        <button class="security-tab" type="button" data-view="security"><svg class="icon"><use href="#i-chart" /></svg><span>증권홈</span></button>
+        <button class="security-tab" type="button" data-view="watch"><svg class="icon"><use href="#i-heart" /></svg><span>관심</span></button>
+        <button class="security-tab" type="button" data-view="discover"><svg class="icon"><use href="#i-compass" /></svg><span>발견</span></button>
+        <button class="security-tab" type="button" data-view="news"><svg class="icon"><use href="#i-news" /></svg><span>소식</span></button>
+      </nav>
+    </div>
+
+    <dialog id="reflectionDialog" aria-labelledby="reflectionTitle">
+      <div class="dialog-head">
+        <div><span class="dialog-kicker"><svg class="icon"><use href="#i-shield" /></svg>FOMO SHIELD</span><h2 id="reflectionTitle">지금 사야 한다는 마음이 들었나요?</h2></div>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="닫기">×</button>
+      </div>
+      <div class="risk-meter"><span><small>현재 마음 신호</small><strong>서두름이 보여요</strong></span><span class="risk-score">78</span></div>
+      <div class="reflection-questions">
+        <div class="question-row"><span class="question-number">1</span><span>오늘 가격에서도 1년 동안 보유할 수 있나요?</span></div>
+        <div class="question-row"><span class="question-number">2</span><span>감당할 수 있는 손실 범위를 숫자로 정했나요?</span></div>
+        <div class="question-row"><span class="question-number">3</span><span>급등 소식 외에 매수할 근거가 하나 더 있나요?</span></div>
+      </div>
+      <div class="dialog-actions"><button class="dialog-button" type="button" data-close-dialog>닫기</button><button class="dialog-button primary" id="revisitButton" type="button">5분 뒤 다시 보기</button></div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </main>
+    </section>
+
+    <aside class="plugin-column" id="fomoPlugin" aria-label="FOMO Shield 연동 플러그인">
+      <div class="surface-label"><span>연동 플러그인</span><span>PRIVATE NOTES</span></div>
+      <div class="plugin-panel" tabindex="-1">
+        <header class="plugin-header">
+          <div class="plugin-identity">
+            <span class="plugin-mark"><svg class="icon"><use href="#i-shield" /></svg></span>
+            <span><strong>FOMO Shield</strong><small>4-Lens Market Radar</small></span>
+          </div>
+          <span class="connection-state">시장 데이터 연결됨</span>
+        </header>
+
+        <nav class="plugin-tabs" aria-label="플러그인 메뉴">
+          <button class="plugin-tab active" type="button" data-plugin-view="analysis" aria-selected="true">시장 분석</button>
+          <button class="plugin-tab" type="button" data-plugin-view="records" aria-selected="false">나의 기록</button>
+        </nav>
+
+        <section class="radar-shell plugin-view active" id="analysisPluginView" aria-labelledby="radarTitle">
+          <div class="radar-head">
+            <div class="radar-title-wrap">
+              <small><i class="demo-dot" aria-hidden="true"></i>데모 데이터 · 2026.07.10</small>
+              <h2 id="radarTitle">오늘의 FOMO Radar</h2>
+            </div>
+            <div class="market-switch" role="group" aria-label="시장 선택">
+              <button class="active" type="button" data-radar-market="KOSPI" aria-pressed="true">KOSPI</button>
+              <button type="button" data-radar-market="KOSDAQ" aria-pressed="false">KOSDAQ</button>
+            </div>
+          </div>
+
+          <div class="radar-overview">
+            <div>
+              <small id="radarMarketName">KOSPI 시장 상태</small>
+              <strong id="radarRegime">상승 · 36°</strong>
+              <p id="radarSummary">완만한 상승 흐름입니다. 투자 근거와 보유 기간을 먼저 확인해보세요.</p>
+            </div>
+            <div class="pressure-ring" id="pressureRing" style="--pressure: 36%"><span id="pressureValue">36</span></div>
+          </div>
+
+          <div class="lens-grid" aria-label="시장 렌즈">
+            <button class="lens-button active" type="button" data-radar-lens="index" aria-pressed="true"><svg class="icon"><use href="#i-thermometer" /></svg><span>지수</span></button>
+            <button class="lens-button" type="button" data-radar-lens="sector" aria-pressed="false"><svg class="icon"><use href="#i-radar" /></svg><span>산업</span></button>
+            <button class="lens-button" type="button" data-radar-lens="volatility" aria-pressed="false"><svg class="icon"><use href="#i-sun" /></svg><span>변동성</span></button>
+            <button class="lens-button" type="button" data-radar-lens="news" aria-pressed="false"><svg class="icon"><use href="#i-pigeon" /></svg><span>소식</span></button>
+          </div>
+
+          <button class="note-entry" id="openLensNote" type="button"><svg class="icon"><use href="#i-message" /></svg>눌러서 메모</button>
+
+          <article class="lens-detail" id="lensDetail" role="button" tabindex="0" aria-label="현재 렌즈 분석에 메모하기" aria-live="polite"></article>
+        </section>
+
+        <section class="plugin-view records-panel" id="recordsPluginView" aria-labelledby="recordsTitle">
+          <div class="records-head">
+            <h2 id="recordsTitle">나의 시장 기록</h2>
+            <p>렌즈를 보며 남긴 메모를 날짜와 시장별로 다시 확인해요.</p>
+          </div>
+          <input class="records-search" id="recordsSearch" type="search" placeholder="내 기록에서 찾기" autocomplete="off" />
+          <div class="record-list" id="recordList" aria-live="polite"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="noteDialog" aria-labelledby="noteDialogTitle">
+    <div class="dialog-head">
+      <div><span class="dialog-kicker"><svg class="icon"><use href="#i-shield" /></svg>나의 시장 메모</span><h2 id="noteDialogTitle">지금 보이는 흐름을 기록해요</h2></div>
+      <button class="dialog-close" type="button" data-close-note aria-label="닫기">×</button>
+    </div>
+    <div class="note-context"><strong id="noteContextTitle">KOSPI · 지수</strong><span id="noteContextSummary"></span></div>
+    <label class="note-field"><span>내가 본 점과 확인할 점</span><textarea id="noteInput" maxlength="4000" placeholder="예: 지수는 오르지만 지금 따라가기보다 기업의 실적 근거를 다시 확인한다."></textarea></label>
+    <div class="dialog-actions"><button class="dialog-button" type="button" data-close-note>취소</button><button class="dialog-button primary" id="saveNoteButton" type="button">기록 저장</button></div>
+  </dialog>
+
+  <script>
+    const views = {
+      pay: document.querySelector("#payHomeView"),
+      security: document.querySelector("#securityView"),
+      watch: document.querySelector("#watchView"),
+      discover: document.querySelector("#discoverView"),
+      news: document.querySelector("#newsView")
+    };
+    const securitiesDock = document.querySelector("#securitiesDock");
+    const securityTabs = document.querySelectorAll(".security-tab[data-view]");
+    const newsTabs = document.querySelectorAll(".news-tab");
+    const reflectionDialog = document.querySelector("#reflectionDialog");
+    const noteDialog = document.querySelector("#noteDialog");
+    const noteInput = document.querySelector("#noteInput");
+    const recordList = document.querySelector("#recordList");
+    const recordsSearch = document.querySelector("#recordsSearch");
+    const noteStorageKey = "fomo-shield-market-notes-v1";
+    const toast = document.querySelector("#toast");
+    const radarData = {
+      KOSPI: {
+        regime: "상승",
+        pressure: 36,
+        summary: "완만한 상승 흐름입니다. 과열 신호는 제한적이지만 투자 근거와 보유 기간을 먼저 확인해보세요.",
+        anomaly: 20,
+        transition: 67,
+        index: { close: 2960.90, return1d: 0.26, return5d: 1.51, summary: "지수와 상승 종목 수가 함께 늘었습니다." },
+        sector: {
+          leader: "2차전지",
+          summary: "2차전지에 거래와 개인 관심이 가장 많이 모였습니다.",
+          radar: [
+            { name: "2차전지", score: 35 },
+            { name: "바이오", score: 32 },
+            { name: "금융", score: 27 },
+            { name: "자동차", score: 23 },
+            { name: "반도체", score: 22 }
+          ]
+        },
+        volatility: { value: 14.57, score: 67, date: "2026.07.01", direction: "안정화", weather: "sun-cloud", label: "해와 구름", summary: "회복 흐름과 경계 신호가 함께 있어요." },
+        news: {
+          count: 33,
+          average: 33.5,
+          sentiment: "차분한 긍정",
+          score: 0,
+          summary: "뉴스 발생량은 평소 범위에 가깝습니다.",
+          items: [
+            ["반도체 수출 기대에 대형주 관심 확대", "반도체 · 긍정"],
+            ["자동차 업종 실적 전망 점검", "자동차 · 중립"],
+            ["외국인 수급과 환율 흐름 주목", "금융 · 중립"]
+          ]
+        },
+        principles: ["벤저민 그레이엄", "찰리 멍거", "워런 버핏"],
+        questions: [
+          "현재 가격이 아니라 내가 판단한 가치 범위를 설명할 수 있나요?",
+          "내 판단이 틀렸다고 가정하면 가장 강한 반대 근거는 무엇인가요?",
+          "가격 움직임 없이도 사업 근거를 세 문장으로 설명할 수 있나요?"
+        ]
+      },
+      KOSDAQ: {
+        regime: "과열",
+        pressure: 87,
+        summary: "상승 속도와 거래 관심이 평소보다 빠릅니다. 특히 2차전지에 관심이 집중되고 있어요. 상승이 계속된다는 의미는 아닙니다.",
+        anomaly: 98,
+        transition: 100,
+        index: { close: 843.58, return1d: 1.40, return5d: 6.68, summary: "짧은 기간의 상승 속도가 빠릅니다." },
+        sector: {
+          leader: "2차전지",
+          summary: "2차전지에 거래와 개인 관심이 가장 많이 모였습니다.",
+          radar: [
+            { name: "2차전지", score: 89 },
+            { name: "로봇", score: 62 },
+            { name: "게임", score: 59 },
+            { name: "반도체", score: 55 },
+            { name: "바이오", score: 52 }
+          ]
+        },
+        volatility: { value: 31.71, score: 100, date: "2026.06.30", direction: "상승 쪽", weather: "sun", label: "뜨거운 해", summary: "시장의 움직임이 평소보다 뜨거워졌어요." },
+        news: {
+          count: 85,
+          average: 36.5,
+          sentiment: "긍정 쏠림",
+          score: 100,
+          summary: "긍정 소식이 평소보다 빠르게 늘었습니다.",
+          items: [
+            ["2차전지 거래대금과 관련 소식 동반 증가", "2차전지 · 긍정"],
+            ["로봇 테마 종목 변동성 확대", "로봇 · 관심 증가"],
+            ["바이오 임상 기대와 확인된 사실 구분 필요", "바이오 · 중립"]
+          ]
+        },
+        principles: ["찰리 멍거", "벤저민 그레이엄", "존 템플턴"],
+        questions: [
+          "내 판단이 틀렸다고 가정하면 가장 강한 반대 근거는 무엇인가요?",
+          "현재 가격이 아니라 내가 판단한 가치 범위를 설명할 수 있나요?",
+          "군중과 다른 판단이라면 객관적인 근거가 있나요?"
+        ]
+      }
+    };
+    let selectedRadarMarket = "KOSPI";
+    let selectedRadarLens = "index";
+    let toastTimer;
+
+    function signedPercent(value) {
+      return (value >= 0 ? "+" : "") + value.toFixed(2) + "%";
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;"
+      })[character]);
+    }
+
+    function lensLabel(lens) {
+      return { index: "지수", sector: "산업", volatility: "변동성", news: "소식" }[lens];
+    }
+
+    function currentLensSnapshot() {
+      const data = radarData[selectedRadarMarket];
+      if (selectedRadarLens === "index") {
+        return {
+          summary: data.index.summary,
+          detail: "현재 " + data.index.close.toLocaleString("ko-KR", { minimumFractionDigits: 2 }) + " · 오늘 " + signedPercent(data.index.return1d)
+        };
+      }
+      if (selectedRadarLens === "sector") {
+        return { summary: data.sector.summary, detail: "관심 집중 " + data.sector.leader + " · " + data.sector.radar[0].score };
+      }
+      if (selectedRadarLens === "volatility") {
+        return { summary: data.volatility.summary, detail: "20일 변동성 " + data.volatility.value.toFixed(1) + "% · " + data.volatility.label };
+      }
+      return { summary: data.news.summary, detail: "오늘 " + data.news.count + "건 · 최근 평균 " + data.news.average.toFixed(1) + "건" };
+    }
+
+    function loadMarketNotes() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(noteStorageKey) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveMarketNotes(records) {
+      localStorage.setItem(noteStorageKey, JSON.stringify(records));
+    }
+
+    function switchPluginView(target) {
+      document.querySelectorAll("[data-plugin-view]").forEach((tab) => {
+        const active = tab.dataset.pluginView === target;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      document.querySelector("#analysisPluginView").classList.toggle("active", target === "analysis");
+      document.querySelector("#recordsPluginView").classList.toggle("active", target === "records");
+      if (target === "records") renderMarketNotes(recordsSearch.value);
+    }
+
+    function openMarketNote() {
+      const snapshot = currentLensSnapshot();
+      document.querySelector("#noteContextTitle").textContent = selectedRadarMarket + " · " + lensLabel(selectedRadarLens);
+      document.querySelector("#noteContextSummary").textContent = snapshot.summary + " " + snapshot.detail;
+      noteInput.value = "";
+      noteDialog.showModal();
+      noteInput.focus();
+    }
+
+    function renderMarketNotes(query = "") {
+      const normalized = query.trim().toLowerCase();
+      const records = loadMarketNotes().filter((record) => {
+        const searchable = [record.market, lensLabel(record.lens), record.note, record.summary, record.detail].join(" ").toLowerCase();
+        return !normalized || normalized.split(/\s+/).every((term) => searchable.includes(term));
+      });
+      if (!records.length) {
+        recordList.innerHTML = '<div class="record-empty">아직 남긴 기록이 없어요.<br>시장 분석을 누르고 첫 메모를 남겨보세요.</div>';
+        return;
+      }
+      recordList.innerHTML = records.map((record) => {
+        const date = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(record.createdAt));
+        return '<article class="record-card"><div class="record-meta"><strong>' + escapeHtml(record.market + " · " + lensLabel(record.lens)) + '</strong><span>' + escapeHtml(date) + '</span></div>' +
+          '<p>' + escapeHtml(record.note) + '</p><span class="record-snapshot">' + escapeHtml(record.summary + " · " + record.detail) + '</span></article>';
+      }).join("");
+    }
+
+    function radarPoints(values, radius) {
+      return values.map((value, index) => {
+        const angle = -Math.PI / 2 + index * Math.PI * 2 / values.length;
+        const scaled = radius * value / 100;
+        return (63 + Math.cos(angle) * scaled).toFixed(1) + "," + (63 + Math.sin(angle) * scaled).toFixed(1);
+      }).join(" ");
+    }
+
+    function commonRadarFooter(data) {
+      return '<div class="principle-strip" aria-label="관련 투자 원칙">' +
+        data.principles.map((name) => '<span class="principle-chip">' + name + '</span>').join("") +
+        '</div><ul class="radar-questions">' +
+        data.questions.slice(0, 3).map((question) => '<li>' + question + '</li>').join("") +
+        '</ul>';
+    }
+
+    function renderLensDetail(data) {
+      let content = "";
+      if (selectedRadarLens === "index") {
+        content = '<div class="lens-detail-head"><div><h3>지수의 속도</h3><p>' + data.index.summary + '</p></div><span class="lens-score">' + data.pressure + '°</span></div>' +
+          '<div class="lens-metrics"><div class="lens-metric"><small>현재 지수</small><strong>' + data.index.close.toLocaleString("ko-KR", { minimumFractionDigits: 2 }) + '</strong></div>' +
+          '<div class="lens-metric"><small>오늘</small><strong>' + signedPercent(data.index.return1d) + '</strong></div>' +
+          '<div class="lens-metric"><small>최근 5일</small><strong>' + signedPercent(data.index.return5d) + '</strong></div>' +
+          '<div class="lens-metric"><small>시장 국면</small><strong>' + data.regime + '</strong></div></div>';
+      } else if (selectedRadarLens === "sector") {
+        const values = data.sector.radar.map((item) => item.score);
+        content = '<div class="lens-detail-head"><div><h3>산업별 관심</h3><p>' + data.sector.summary + '</p></div><span class="lens-score">' + values[0] + '</span></div>' +
+          '<div class="sector-radar-wrap"><svg class="sector-radar" viewBox="0 0 126 126" aria-label="산업별 관심 집중도 레이더 차트">' +
+          '<polygon class="grid" points="' + radarPoints([100, 100, 100, 100, 100], 50) + '"></polygon>' +
+          '<polygon class="grid" points="' + radarPoints([60, 60, 60, 60, 60], 50) + '"></polygon>' +
+          '<polygon class="shape" points="' + radarPoints(values, 50) + '"></polygon></svg>' +
+          '<div class="sector-list-mini">' + data.sector.radar.slice(0, 5).map((item) => '<div><span>' + item.name + '</span><b>' + item.score + '</b></div>').join("") + '</div></div>';
+      } else if (selectedRadarLens === "volatility") {
+        content = '<div class="lens-detail-head"><div><h3>시장 날씨</h3><p>' + data.volatility.summary + '</p></div><span class="lens-score">' + data.volatility.score + '</span></div>' +
+          '<div class="weather-row"><div class="weather-visual ' + data.volatility.weather + '"><i class="weather-sun"></i><i class="weather-cloud"></i></div>' +
+          '<div class="weather-copy"><strong>' + data.volatility.label + '</strong><span>20일 변동성 ' + data.volatility.value.toFixed(1) + '%<br>흐름 변화 ' + data.volatility.date + ' · ' + data.volatility.direction + '</span></div></div>';
+      } else {
+        content = '<div class="lens-detail-head"><div><h3>소식의 온도</h3><p>' + data.news.summary + '</p></div><span class="lens-score">' + data.news.score + '</span></div>' +
+          '<div class="lens-metrics"><div class="lens-metric"><small>오늘 소식</small><strong>' + data.news.count + '건</strong></div>' +
+          '<div class="lens-metric"><small>최근 평균</small><strong>' + data.news.average.toFixed(1) + '건</strong></div></div>' +
+          '<div class="radar-news-list">' + data.news.items.map((item) => '<div class="radar-news-item"><svg class="icon"><use href="#i-pigeon" /></svg><span><strong>' + item[0] + '</strong><small>' + item[1] + '</small></span></div>').join("") + '</div>';
+      }
+      document.querySelector("#lensDetail").innerHTML = content + commonRadarFooter(data);
+    }
+
+    function renderRadar() {
+      const data = radarData[selectedRadarMarket];
+      document.querySelector("#radarMarketName").textContent = selectedRadarMarket + " 시장 상태";
+      document.querySelector("#radarRegime").textContent = data.regime + " · " + data.pressure + "°";
+      document.querySelector("#radarSummary").textContent = data.summary;
+      document.querySelector("#pressureValue").textContent = data.pressure;
+      document.querySelector("#pressureRing").style.setProperty("--pressure", data.pressure + "%");
+      renderLensDetail(data);
+    }
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showView(target) {
+      Object.entries(views).forEach(([name, view]) => {
+        const isActive = name === target;
+        view.classList.toggle("active", isActive);
+        view.setAttribute("aria-hidden", String(!isActive));
+        if (isActive) view.scrollTop = 0;
+      });
+
+      securitiesDock.hidden = target === "pay";
+      securityTabs.forEach((tab) => {
+        const isActive = tab.dataset.view === target;
+        tab.classList.toggle("active", isActive);
+        if (isActive) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
+      });
+    }
+
+    document.querySelectorAll("[data-view]").forEach((button) => {
+      button.addEventListener("click", () => showView(button.dataset.view));
+    });
+
+    document.querySelector("#backPayHome").addEventListener("click", () => showView("pay"));
+
+    document.querySelectorAll("[data-radar-market]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedRadarMarket = button.dataset.radarMarket;
+        document.querySelectorAll("[data-radar-market]").forEach((item) => {
+          const isActive = item === button;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+        renderRadar();
+      });
+    });
+
+    document.querySelectorAll("[data-radar-lens]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedRadarLens = button.dataset.radarLens;
+        document.querySelectorAll("[data-radar-lens]").forEach((item) => {
+          const isActive = item === button;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+        renderRadar();
+      });
+    });
+
+    document.querySelectorAll("[data-plugin-view]").forEach((tab) => {
+      tab.addEventListener("click", () => switchPluginView(tab.dataset.pluginView));
+    });
+
+    document.querySelector("#lensDetail").addEventListener("click", openMarketNote);
+    document.querySelector("#openLensNote").addEventListener("click", openMarketNote);
+    document.querySelector("#lensDetail").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openMarketNote();
+      }
+    });
+
+    recordsSearch.addEventListener("input", () => renderMarketNotes(recordsSearch.value));
+
+    document.querySelectorAll("[data-close-note]").forEach((button) => {
+      button.addEventListener("click", () => noteDialog.close());
+    });
+
+    noteDialog.addEventListener("click", (event) => {
+      if (event.target === noteDialog) noteDialog.close();
+    });
+
+    document.querySelector("#saveNoteButton").addEventListener("click", () => {
+      const note = noteInput.value.trim();
+      if (!note) {
+        noteInput.focus();
+        return;
+      }
+      const snapshot = currentLensSnapshot();
+      const records = loadMarketNotes();
+      records.unshift({
+        id: "note-" + Date.now(),
+        market: selectedRadarMarket,
+        lens: selectedRadarLens,
+        note,
+        summary: snapshot.summary,
+        detail: snapshot.detail,
+        createdAt: new Date().toISOString()
+      });
+      try {
+        saveMarketNotes(records);
+        noteDialog.close();
+        switchPluginView("records");
+      } catch (error) {
+        showToast("기록을 저장하지 못했어요.");
+      }
+    });
+
+    document.querySelectorAll("[data-open-plugin]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const plugin = document.querySelector("#fomoPlugin");
+        const panel = plugin.querySelector(".plugin-panel");
+        if (window.matchMedia("(max-width: 919px)").matches) {
+          plugin.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        panel.focus({ preventScroll: true });
+      });
+    });
+
+    newsTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        newsTabs.forEach((item) => {
+          const isActive = item === tab;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-selected", String(isActive));
+        });
+        document.querySelectorAll("#newsView .news-panel").forEach((panel) => panel.classList.toggle("active", panel.id === tab.dataset.panel));
+      });
+    });
+
+    document.querySelectorAll(".group-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".group-chip").forEach((item) => item.classList.remove("active"));
+        chip.classList.add("active");
+        showToast(chip.textContent.trim() + " 관심 그룹을 선택했어요.");
+      });
+    });
+
+    document.querySelectorAll("[data-toast]").forEach((button) => {
+      button.addEventListener("click", () => showToast(button.dataset.toast));
+    });
+
+    document.querySelectorAll("[data-open-reflection]").forEach((button) => {
+      button.addEventListener("click", () => reflectionDialog.showModal());
+    });
+
+    document.querySelectorAll("[data-close-dialog]").forEach((button) => {
+      button.addEventListener("click", () => reflectionDialog.close());
+    });
+
+    reflectionDialog.addEventListener("click", (event) => {
+      if (event.target === reflectionDialog) reflectionDialog.close();
+    });
+
+    document.querySelector("#revisitButton").addEventListener("click", () => {
+      reflectionDialog.close();
+      showToast("5분 뒤 다시 볼 수 있도록 표시했어요.");
+    });
+
+    renderRadar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Copy only the settings needed by the target project into config.toml.
+model_reasoning_effort = "high"
+model_verbosity = "medium"
+
+# Example project-scoped MCP server:
+#
+# [mcp_servers.example]
+# url = "https://example.com/mcp"
+#
+# Never place API keys or access tokens directly in this file.

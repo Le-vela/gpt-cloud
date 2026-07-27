@@ -1,0 +1,26 @@
+{
+  "name": "fomo-shield",
+  "version": "0.4.0",
+  "description": "KOSPI and KOSDAQ four-lens FOMO analysis, private lens-linked notes, and role-aware market operations in one Codex plugin.",
+  "author": {
+    "name": "FOMO Shield Team"
+  },
+  "keywords": ["investing", "fomo", "reflection", "market-risk"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "FOMO Shield",
+    "shortDescription": "KOSPI와 KOSDAQ을 네 가지 시장 렌즈로 살펴봅니다.",
+    "longDescription": "개인 투자자에게 지수·산업·변동성·소식 기반 FOMO 분석과 비공개 시장 메모 검색을 제공하고, 운영자에게 시장 데이터 검증과 점수 배포 흐름을 제공합니다.",
+    "developerName": "FOMO Shield Team",
+    "category": "Finance",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "KOSDAQ을 네 가지 FOMO 렌즈로 분석해줘.",
+      "현재 KOSPI의 산업 집중도와 시장 날씨를 보여줘.",
+      "KOSDAQ 산업 렌즈를 보며 남긴 내 기록을 찾아줘.",
+      "시장 데이터 품질을 검증하고 점수 재계산을 준비해줘."
+    ],
+    "brandColor": "#FFD633"
+  }
+}

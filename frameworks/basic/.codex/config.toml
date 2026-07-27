@@ -1,0 +1,3 @@
+# Project-scoped defaults. Keep credentials out of this file.
+model_reasoning_effort = "high"
+model_verbosity = "medium"

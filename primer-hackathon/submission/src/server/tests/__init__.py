@@ -1,0 +1,1 @@
+"""FOMO Shield server tests."""

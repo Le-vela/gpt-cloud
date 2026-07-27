@@ -1,0 +1,10 @@
+{
+  "note": "알리바바가 급등해서 지금 안 사면 늦을 것 같다.",
+  "context": {
+    "category": "메인",
+    "emotion": "조급함",
+    "source": "뉴스와 커뮤니티",
+    "has_loss_limit": false,
+    "holding_period": "정하지 않음"
+  }
+}
